@@ -1,0 +1,57 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>محرر المستندات - Midad Doc</title><link rel="icon" href="Midad.png"><style>
+
+:root{--navy:#071426;--blue:#1769e0;--line:#e4e9f0;--muted:#66758a}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Tahoma,Arial,sans-serif;background:#f3f5f8;color:#182335}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:650}
+a{color:#1769e0;text-decoration:none}.muted{color:var(--muted)}
+.top{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px}.brand img{width:38px;height:38px;object-fit:contain;border-radius:9px}
+.wrap{max-width:1100px;margin:30px auto;padding:0 18px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 8px 25px #15243b08}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+input,select{width:100%;padding:13px;border:1px solid #d9e0e9;border-radius:10px;background:#fff;outline:none}input:focus,select:focus{border-color:#3887f5}
+
+body{background:#edf0f4}.bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)}.bar button,.bar select{width:auto;padding:8px 10px;border:1px solid #dce3ed;background:#fff;color:#243348;border-radius:7px}.bar button:hover{background:#eaf2ff}.bar .save{background:#1769e0;color:white;border-color:#1769e0}.bar input[type=color]{width:38px;height:34px;padding:2px}.docname{width:210px!important;border:0!important;font-weight:700}.workspace{padding:25px 10px 70px;overflow:auto}.paper{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 25px #1a2b421c;padding:25mm 22mm;outline:none;direction:rtl;text-align:right;font-size:16px;line-height:1.8;overflow-wrap:anywhere}.paper:focus{outline:none}.status{font-size:12px;color:#64748b;margin-inline-start:auto}.tab{display:flex;gap:8px;padding:8px 15px;background:#f8fafc}@media(max-width:700px){.paper{width:100%;min-height:80vh;padding:22px;font-size:15px}.workspace{padding:10px 5px 50px}.docname{width:130px!important}}
+@media print{.top,.bar,.tab{display:none!important}body{background:#fff}.workspace{padding:0}.paper{width:auto;min-height:0;box-shadow:none;margin:0;padding:0}}
+</style></head><body><header class="top"><div class="brand"><img src="Midad.png">Midad Doc</div><div><a href="index.html">الرئيسية</a></div></header>
+<div class="bar"><input class="docname" id="docname" value="مستند بدون عنوان" aria-label="اسم المستند"><button class="save" id="save">حفظ</button><button onclick="window.print()">PDF / طباعة</button><button id="docx">تنزيل DOCX</button><button onclick="location.href='documents.html'">مستنداتي</button><span class="status" id="status">جاهز</span></div>
+<div class="tab"><strong>الصفحة الرئيسية</strong><span class="muted">تنسيق المستند</span></div>
+<div class="bar">
+<select id="font"><option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option><option value="Calibri">Calibri</option><option value="Tahoma">Tahoma</option><option value="Georgia">Georgia</option></select>
+<select id="size"><option value="2">10</option><option value="3" selected>12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">36</option></select>
+<button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button><button data-cmd="underline"><u>U</u></button><input type="color" id="color" title="لون النص" value="#202b3c">
+<button data-cmd="justifyRight">يمين</button><button data-cmd="justifyCenter">توسيط</button><button data-cmd="justifyLeft">يسار</button><button data-cmd="justifyFull">ضبط</button><button data-cmd="insertUnorderedList">• قائمة</button><button data-cmd="insertOrderedList">1. قائمة</button><button id="link">رابط</button><button id="image">صورة</button><button id="table">جدول</button><button data-cmd="undo">↶</button><button data-cmd="redo">↷</button>
+</div>
+<main class="workspace"><article id="paper" class="paper" contenteditable="true" spellcheck="true"><h1>مرحباً بك في Midad Doc</h1><p>ابدأ الكتابة هنا...</p></article></main>
+<input type="file" id="imageFile" accept="image/*" hidden>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import {getAuth,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+  authDomain: "alislamiah-ai-34202.firebaseapp.com",
+  projectId: "alislamiah-ai-34202",
+  storageBucket: "alislamiah-ai-34202.firebasestorage.app",
+  messagingSenderId: "683051452829",
+  appId: "1:683051452829:web:e96e40422c7f31e563c774",
+  measurementId: "G-LFQLND010S"
+};
+
+const auth=getAuth(initializeApp(firebaseConfig));let uid=null,docId=new URLSearchParams(location.search).get('id');
+const paper=document.getElementById('paper'),nameEl=document.getElementById('docname'),status=document.getElementById('status');
+const key=()=>`midad_docs_${uid}`;
+function docs(){try{return JSON.parse(localStorage.getItem(key())||'[]')}catch{return []}}
+function save(){if(!uid)return;const arr=docs(),id=docId||('doc_'+Date.now());docId=id;const item={id,title:nameEl.value.trim()||'مستند بدون عنوان',html:paper.innerHTML,updatedAt:new Date().toISOString()};const i=arr.findIndex(x=>x.id===id);if(i>=0)arr[i]=item;else arr.unshift(item);localStorage.setItem(key(),JSON.stringify(arr));history.replaceState(null,'','editor.html?id='+encodeURIComponent(id));status.textContent='تم الحفظ على هذا الجهاز';}
+onAuthStateChanged(auth,u=>{if(!u)location.replace('signin.html');else{uid=u.uid;if(docId){const d=docs().find(x=>x.id===docId);if(d){nameEl.value=d.title;paper.innerHTML=d.html}}}});
+document.getElementById('save').onclick=save;
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{paper.focus();document.execCommand(b.dataset.cmd,false,null)});
+document.getElementById('font').onchange=e=>{paper.focus();document.execCommand('fontName',false,e.target.value)};
+document.getElementById('size').onchange=e=>{paper.focus();document.execCommand('fontSize',false,e.target.value)};
+document.getElementById('color').oninput=e=>{paper.focus();document.execCommand('foreColor',false,e.target.value)};
+document.getElementById('link').onclick=()=>{const url=prompt('أدخل الرابط');if(url){paper.focus();document.execCommand('createLink',false,url)}};
+document.getElementById('image').onclick=()=>document.getElementById('imageFile').click();
+document.getElementById('imageFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{paper.focus();document.execCommand('insertImage',false,r.result)};r.readAsDataURL(f);e.target.value=''};
+document.getElementById('table').onclick=()=>{const r=Math.min(15,Math.max(1,Number(prompt('عدد الصفوف',3)||3))),c=Math.min(10,Math.max(1,Number(prompt('عدد الأعمدة',3)||3)));let h='<table border="1" style="border-collapse:collapse;width:100%">'+Array.from({length:r},()=>'<tr>'+Array.from({length:c},()=>'<td style="padding:8px">&nbsp;</td>').join('')+'</tr>').join('')+'</table><p></p>';paper.focus();document.execCommand('insertHTML',false,h)};
+document.getElementById('docx').onclick=async()=>{const html='<!doctype html><html><head><meta charset="utf-8"></head><body>'+paper.innerHTML+'</body></html>';const blob=new Blob(['\ufeff',html],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(nameEl.value||'document')+'.doc';a.click();URL.revokeObjectURL(a.href)};
+let timer;paper.addEventListener('input',()=>{status.textContent='تغييرات غير محفوظة';clearTimeout(timer);timer=setTimeout(save,1800)});nameEl.addEventListener('input',()=>{status.textContent='تغييرات غير محفوظة';clearTimeout(timer);timer=setTimeout(save,1800)});
+</script></body></html>
